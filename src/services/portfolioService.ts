@@ -6,16 +6,19 @@ import {
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type {
   AcademicItem,
+  ArticleItem,
   ContactInquiry,
+  GalleryItem,
   InterestArea,
   PatientRecord,
   PortfolioData,
   PortfolioProject,
   ServiceOffering,
   SiteProfile,
+  TestimonialItem,
 } from '../types/portfolio';
 
-const DEMO_STORAGE_KEY = 'nutripires_portfolio_demo_v2';
+const DEMO_STORAGE_KEY = 'nutripires_portfolio_demo_v3';
 
 // DADOS SENSÍVEIS (Pacientes e Propostas/Mensagens) NUNCA são gravados no localStorage.
 // Em Modo Demo ficam exclusivamente em memória; em produção ficam protegidos por RLS no Supabase.
@@ -40,6 +43,9 @@ function readDemoStore(): PortfolioData {
       services: parsed.services ?? structuredClone(MOCK_PORTFOLIO.services),
       academicItems: parsed.academicItems ?? structuredClone(MOCK_PORTFOLIO.academicItems),
       projects: parsed.projects ?? structuredClone(MOCK_PORTFOLIO.projects),
+      articles: parsed.articles ?? structuredClone(MOCK_PORTFOLIO.articles),
+      gallery: parsed.gallery ?? structuredClone(MOCK_PORTFOLIO.gallery),
+      testimonials: parsed.testimonials ?? structuredClone(MOCK_PORTFOLIO.testimonials),
     };
   } catch {
     return structuredClone(MOCK_PORTFOLIO);
@@ -72,7 +78,11 @@ interface ProfileRow {
   university: string;
   city: string;
   availability_label: string;
+  current_semester: number | null;
+  total_semesters: number | null;
+  graduation_forecast: string | null;
   avatar_url: string | null;
+  cv_url: string | null;
   contact_email: string;
   whatsapp_url: string | null;
   instagram_url: string | null;
@@ -94,7 +104,11 @@ function mapProfileFromRow(row: ProfileRow): SiteProfile {
     university: row.university,
     city: row.city,
     availabilityLabel: row.availability_label,
+    currentSemester: row.current_semester ?? 7,
+    totalSemesters: row.total_semesters ?? 8,
+    graduationForecast: row.graduation_forecast ?? 'Dez/2026',
     avatarUrl: row.avatar_url ?? '',
+    cvUrl: row.cv_url ?? '',
     contactEmail: row.contact_email,
     whatsappUrl: row.whatsapp_url ?? '',
     instagramUrl: row.instagram_url ?? '',
@@ -120,7 +134,11 @@ function mapProfileToRow(profile: SiteProfile): ProfileRow {
     university: profile.university,
     city: profile.city,
     availability_label: profile.availabilityLabel,
+    current_semester: profile.currentSemester,
+    total_semesters: profile.totalSemesters,
+    graduation_forecast: profile.graduationForecast,
     avatar_url: profile.avatarUrl || null,
+    cv_url: profile.cvUrl || null,
     contact_email: profile.contactEmail,
     whatsapp_url: profile.whatsappUrl || null,
     instagram_url: profile.instagramUrl || null,
@@ -153,23 +171,46 @@ export async function fetchPortfolio(includeDrafts = false): Promise<PortfolioDa
       projects: store.projects
         .filter((p) => p.isPublished)
         .sort((a, b) => a.sortOrder - b.sortOrder),
+      articles: store.articles
+        .filter((a) => a.isPublished)
+        .sort((a, b) => a.sortOrder - b.sortOrder),
+      gallery: store.gallery
+        .filter((g) => g.isPublished)
+        .sort((a, b) => a.sortOrder - b.sortOrder),
+      testimonials: store.testimonials
+        .filter((t) => t.isPublished)
+        .sort((a, b) => a.sortOrder - b.sortOrder),
     };
   }
 
-  const [profileRes, areasRes, servicesRes, academicRes, projectsRes] =
-    await Promise.all([
-      supabase.from('site_profile').select('*').eq('id', 1).maybeSingle(),
-      supabase.from('interest_areas').select('*').order('sort_order', { ascending: true }),
-      supabase.from('service_offerings').select('*').order('sort_order', { ascending: true }),
-      supabase.from('academic_items').select('*').order('sort_order', { ascending: true }),
-      supabase.from('portfolio_projects').select('*').order('sort_order', { ascending: true }),
-    ]);
+  const [
+    profileRes,
+    areasRes,
+    servicesRes,
+    academicRes,
+    projectsRes,
+    articlesRes,
+    galleryRes,
+    testimonialsRes,
+  ] = await Promise.all([
+    supabase.from('site_profile').select('*').eq('id', 1).maybeSingle(),
+    supabase.from('interest_areas').select('*').order('sort_order', { ascending: true }),
+    supabase.from('service_offerings').select('*').order('sort_order', { ascending: true }),
+    supabase.from('academic_items').select('*').order('sort_order', { ascending: true }),
+    supabase.from('portfolio_projects').select('*').order('sort_order', { ascending: true }),
+    supabase.from('articles').select('*').order('sort_order', { ascending: true }),
+    supabase.from('gallery_items').select('*').order('sort_order', { ascending: true }),
+    supabase.from('testimonials').select('*').order('sort_order', { ascending: true }),
+  ]);
 
   if (profileRes.error) throw new Error(profileRes.error.message);
   if (areasRes.error) throw new Error(areasRes.error.message);
   if (servicesRes.error) throw new Error(servicesRes.error.message);
   if (academicRes.error) throw new Error(academicRes.error.message);
   if (projectsRes.error) throw new Error(projectsRes.error.message);
+  if (articlesRes.error) throw new Error(articlesRes.error.message);
+  if (galleryRes.error) throw new Error(galleryRes.error.message);
+  if (testimonialsRes.error) throw new Error(testimonialsRes.error.message);
 
   const profile = profileRes.data
     ? mapProfileFromRow(profileRes.data as ProfileRow)
@@ -223,6 +264,39 @@ export async function fetchPortfolio(includeDrafts = false): Promise<PortfolioDa
     isPublished: r.is_published,
   }));
 
+  const articles: ArticleItem[] = (articlesRes.data ?? []).map((r) => ({
+    id: r.id,
+    title: r.title,
+    category: r.category,
+    readTime: r.read_time,
+    summary: r.summary,
+    content: r.content,
+    referencesText: r.references_text ?? '',
+    publishedLabel: r.published_label,
+    sortOrder: r.sort_order,
+    isPublished: r.is_published,
+  }));
+
+  const gallery: GalleryItem[] = (galleryRes.data ?? []).map((r) => ({
+    id: r.id,
+    title: r.title,
+    caption: r.caption,
+    eventLabel: r.event_label,
+    imageUrl: r.image_url ?? '',
+    sortOrder: r.sort_order,
+    isPublished: r.is_published,
+  }));
+
+  const testimonials: TestimonialItem[] = (testimonialsRes.data ?? []).map((r) => ({
+    id: r.id,
+    authorName: r.author_name,
+    authorRole: r.author_role,
+    institution: r.institution,
+    quote: r.quote,
+    sortOrder: r.sort_order,
+    isPublished: r.is_published,
+  }));
+
   return {
     profile,
     interestAreas: includeDrafts
@@ -233,6 +307,11 @@ export async function fetchPortfolio(includeDrafts = false): Promise<PortfolioDa
       ? academicItems
       : academicItems.filter((a) => a.isPublished),
     projects: includeDrafts ? projects : projects.filter((p) => p.isPublished),
+    articles: includeDrafts ? articles : articles.filter((a) => a.isPublished),
+    gallery: includeDrafts ? gallery : gallery.filter((g) => g.isPublished),
+    testimonials: includeDrafts
+      ? testimonials
+      : testimonials.filter((t) => t.isPublished),
   };
 }
 
@@ -483,6 +562,168 @@ export async function deleteInterestArea(id: string): Promise<void> {
   }
 
   const { error } = await supabase.from('interest_areas').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+export async function saveArticle(
+  item: Omit<ArticleItem, 'id'> & { id?: string }
+): Promise<ArticleItem> {
+  if (!isSupabaseConfigured || !supabase) {
+    const store = readDemoStore();
+    const id = item.id || generateId('art');
+    const saved: ArticleItem = { ...item, id };
+    const idx = store.articles.findIndex((a) => a.id === id);
+    if (idx >= 0) store.articles[idx] = saved;
+    else store.articles.push(saved);
+    writeDemoStore(store);
+    return saved;
+  }
+
+  const payload = {
+    ...(item.id ? { id: item.id } : {}),
+    title: item.title,
+    category: item.category,
+    read_time: item.readTime,
+    summary: item.summary,
+    content: item.content,
+    references_text: item.referencesText,
+    published_label: item.publishedLabel,
+    sort_order: item.sortOrder,
+    is_published: item.isPublished,
+  };
+
+  const { data, error } = await supabase
+    .from('articles')
+    .upsert(payload)
+    .select()
+    .single();
+  if (error) throw new Error(error.message);
+  return {
+    id: data.id,
+    title: data.title,
+    category: data.category,
+    readTime: data.read_time,
+    summary: data.summary,
+    content: data.content,
+    referencesText: data.references_text ?? '',
+    publishedLabel: data.published_label,
+    sortOrder: data.sort_order,
+    isPublished: data.is_published,
+  };
+}
+
+export async function deleteArticle(id: string): Promise<void> {
+  if (!isSupabaseConfigured || !supabase) {
+    const store = readDemoStore();
+    store.articles = store.articles.filter((a) => a.id !== id);
+    writeDemoStore(store);
+    return;
+  }
+  const { error } = await supabase.from('articles').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+export async function saveGalleryItem(
+  item: Omit<GalleryItem, 'id'> & { id?: string }
+): Promise<GalleryItem> {
+  if (!isSupabaseConfigured || !supabase) {
+    const store = readDemoStore();
+    const id = item.id || generateId('gal');
+    const saved: GalleryItem = { ...item, id };
+    const idx = store.gallery.findIndex((g) => g.id === id);
+    if (idx >= 0) store.gallery[idx] = saved;
+    else store.gallery.push(saved);
+    writeDemoStore(store);
+    return saved;
+  }
+
+  const payload = {
+    ...(item.id ? { id: item.id } : {}),
+    title: item.title,
+    caption: item.caption,
+    event_label: item.eventLabel,
+    image_url: item.imageUrl || null,
+    sort_order: item.sortOrder,
+    is_published: item.isPublished,
+  };
+
+  const { data, error } = await supabase
+    .from('gallery_items')
+    .upsert(payload)
+    .select()
+    .single();
+  if (error) throw new Error(error.message);
+  return {
+    id: data.id,
+    title: data.title,
+    caption: data.caption,
+    eventLabel: data.event_label,
+    imageUrl: data.image_url ?? '',
+    sortOrder: data.sort_order,
+    isPublished: data.is_published,
+  };
+}
+
+export async function deleteGalleryItem(id: string): Promise<void> {
+  if (!isSupabaseConfigured || !supabase) {
+    const store = readDemoStore();
+    store.gallery = store.gallery.filter((g) => g.id !== id);
+    writeDemoStore(store);
+    return;
+  }
+  const { error } = await supabase.from('gallery_items').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+export async function saveTestimonial(
+  item: Omit<TestimonialItem, 'id'> & { id?: string }
+): Promise<TestimonialItem> {
+  if (!isSupabaseConfigured || !supabase) {
+    const store = readDemoStore();
+    const id = item.id || generateId('test');
+    const saved: TestimonialItem = { ...item, id };
+    const idx = store.testimonials.findIndex((t) => t.id === id);
+    if (idx >= 0) store.testimonials[idx] = saved;
+    else store.testimonials.push(saved);
+    writeDemoStore(store);
+    return saved;
+  }
+
+  const payload = {
+    ...(item.id ? { id: item.id } : {}),
+    author_name: item.authorName,
+    author_role: item.authorRole,
+    institution: item.institution,
+    quote: item.quote,
+    sort_order: item.sortOrder,
+    is_published: item.isPublished,
+  };
+
+  const { data, error } = await supabase
+    .from('testimonials')
+    .upsert(payload)
+    .select()
+    .single();
+  if (error) throw new Error(error.message);
+  return {
+    id: data.id,
+    authorName: data.author_name,
+    authorRole: data.author_role,
+    institution: data.institution,
+    quote: data.quote,
+    sortOrder: data.sort_order,
+    isPublished: data.is_published,
+  };
+}
+
+export async function deleteTestimonial(id: string): Promise<void> {
+  if (!isSupabaseConfigured || !supabase) {
+    const store = readDemoStore();
+    store.testimonials = store.testimonials.filter((t) => t.id !== id);
+    writeDemoStore(store);
+    return;
+  }
+  const { error } = await supabase.from('testimonials').delete().eq('id', id);
   if (error) throw new Error(error.message);
 }
 

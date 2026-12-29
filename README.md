@@ -6,10 +6,15 @@ Portfólio acadêmico e profissional desenvolvido para **graduanda em Nutrição
 
 ## Principais Funcionalidades
 
-- **Identidade adequada à graduação em Nutrição**: destaca semestre atual, universidade, áreas de interesse, monitorias, iniciação científica, estágios supervisionados, projetos de extensão, materiais educativos e nota ética acadêmica.
+- **Identidade editorial & estética botânica**:
+  - Retrato em moldura orgânica (arco), micro-badges flutuantes, barra de progresso da graduação, destaque itálico editorial (`*palavra*`), traços botânicos em SVG, textura sutil de papel editorial, animações de scroll reveal, skeleton loading e **menu mobile responsivo**.
 - **Vitrine Profissional & Captação de Trabalhos**:
-  - Seção dinâmica de **Serviços & Colaborações** (palestras, oficinas, materiais educativos, conteúdo científico e estágios) com botão que já pré-preenche o **Formulário de Proposta/Contato**.
-  - Mensagens enviadas chegam na aba **Propostas** do painel administrativo (inserção pública, leitura restrita ao Gmail único via RLS).
+  - Seção dinâmica de **Serviços & Colaborações**, botão de **Download do Currículo (PDF)** e **Download de Materiais Educativos (PDF)** no Hero/Projetos.
+  - Formulário de proposta integrado ao **WhatsApp** + caixa de entrada **Propostas** no `/admin`.
+- **Autoridade Acadêmica & Prova Social**:
+  - **Notas Científicas / Mini-Artigos** com modal de leitura e referências.
+  - **Galeria de Vivências** (congressos, oficinas e bastidores) com lightbox e upload de fotos no `/admin`.
+  - **Recomendações / Depoimentos** de professores, orientadores e supervisores de estágio.
 - **Gestão de Pacientes (Tela Separada — Protótipo Local fora do deploy)**:
   - Tela independente acessível apenas localmente em **`/pacientes`** (`http://localhost:5174/pacientes`), totalmente separada do `/admin` do portfólio — removida automaticamente no build de produção (`npm run build` / GitHub Pages) e comentada em `supabase/schema.sql`. Dados ficam somente em memória (nunca no `localStorage`).
 - **Gestão 100% Dinâmica (CMS integrado)**:

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ExternalLink, X } from 'lucide-react';
+import { ArrowUpRight, Download, ExternalLink, X } from 'lucide-react';
 import type { PortfolioProject, ProjectCategory } from '../types/portfolio';
 import { Reveal } from './Reveal';
 
@@ -113,14 +113,28 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                   <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
                     {project.institution}
                   </span>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => setSelected(project)}
-                  >
-                    Ver detalhes
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </button>
+                  <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                    {project.externalUrl && project.category === 'material' && (
+                      <a
+                        href={project.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        download
+                        className="btn btn-primary btn-sm"
+                      >
+                        <Download size={14} aria-hidden="true" />
+                        Baixar PDF
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setSelected(project)}
+                    >
+                      Ver detalhes
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}

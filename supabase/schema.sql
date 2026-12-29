@@ -28,7 +28,11 @@ create table if not exists public.site_profile (
   university text not null,
   city text not null,
   availability_label text not null,
+  current_semester integer not null default 7,
+  total_semesters integer not null default 8,
+  graduation_forecast text not null default 'Dez/2026',
   avatar_url text,
+  cv_url text,
   contact_email text not null,
   whatsapp_url text,
   instagram_url text,
@@ -40,6 +44,9 @@ create table if not exists public.site_profile (
     "showServices": true,
     "showAcademic": true,
     "showProjects": true,
+    "showArticles": true,
+    "showGallery": true,
+    "showTestimonials": true,
     "showContact": true
   }'::jsonb,
   updated_at timestamptz not null default now()
@@ -112,6 +119,45 @@ create table if not exists public.contact_inquiries (
   created_at timestamptz not null default now()
 );
 
+-- 8. Recomendações e Depoimentos (professores, orientadores, supervisores)
+create table if not exists public.testimonials (
+  id uuid primary key default gen_random_uuid(),
+  author_name text not null,
+  author_role text not null,
+  institution text not null,
+  quote text not null,
+  sort_order integer not null default 0,
+  is_published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- 9. Notas Científicas / Mini-Artigos
+create table if not exists public.articles (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  category text not null default 'Evidências',
+  read_time text not null default '3 min',
+  summary text not null,
+  content text not null,
+  references_text text not null default '',
+  published_label text not null default '2026',
+  sort_order integer not null default 0,
+  is_published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- 10. Galeria de Vivências (congressos, oficinas, estágios)
+create table if not exists public.gallery_items (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  caption text not null,
+  event_label text not null,
+  image_url text,
+  sort_order integer not null default 0,
+  is_published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
 -- 8. [OPCIONAL / FUTURO — NÃO INCLUÍDO NO DEPLOY INICIAL]
 -- Descomente abaixo apenas no futuro, quando desejar ativar Gestão de Pacientes em produção.
 /*
@@ -151,6 +197,9 @@ alter table public.academic_items enable row level security;
 alter table public.portfolio_projects enable row level security;
 alter table public.service_offerings enable row level security;
 alter table public.contact_inquiries enable row level security;
+alter table public.testimonials enable row level security;
+alter table public.articles enable row level security;
+alter table public.gallery_items enable row level security;
 
 -- site_profile
 create policy "Public can read site_profile"
@@ -209,6 +258,36 @@ create policy "Public can submit contact_inquiries"
 
 create policy "Admin can manage contact_inquiries"
   on public.contact_inquiries for all
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- testimonials
+create policy "Public can read published testimonials"
+  on public.testimonials for select
+  using (is_published = true or public.is_admin());
+
+create policy "Admin can manage testimonials"
+  on public.testimonials for all
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- articles
+create policy "Public can read published articles"
+  on public.articles for select
+  using (is_published = true or public.is_admin());
+
+create policy "Admin can manage articles"
+  on public.articles for all
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- gallery_items
+create policy "Public can read published gallery_items"
+  on public.gallery_items for select
+  using (is_published = true or public.is_admin());
+
+create policy "Admin can manage gallery_items"
+  on public.gallery_items for all
   using (public.is_admin())
   with check (public.is_admin());
 

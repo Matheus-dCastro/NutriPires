@@ -27,6 +27,18 @@ body {
   color: var(--text-primary);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+
+/* Textura sutil de papel editorial */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 h1,
@@ -246,6 +258,262 @@ select {
 
 .nav-links a:hover::after {
   transform: scaleX(1);
+}
+
+.mobile-menu-btn {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--brand-primary);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mobile-drawer {
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  animation: cardEnter 0.22s ease-out both;
+}
+
+.mobile-drawer-links {
+  display: flex;
+  flex-direction: column;
+  padding: 0.85rem 0 1.25rem;
+}
+
+.mobile-drawer-links a {
+  padding: 0.72rem 0.4rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mobile-drawer-links a:last-child {
+  border-bottom: none;
+}
+
+.editorial-em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--brand-primary);
+  text-decoration: underline;
+  text-decoration-color: rgba(196, 115, 78, 0.38);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+.botanical-svg {
+  position: absolute;
+  pointer-events: none;
+  color: var(--brand-primary);
+  opacity: 0.1;
+  z-index: 0;
+}
+
+.botanical-hero-right {
+  width: 220px;
+  top: 18px;
+  right: max(12px, calc(50% - 640px));
+  animation: ambientFloat 14s ease-in-out infinite alternate;
+}
+
+.portrait-stage {
+  position: relative;
+  padding: 0.45rem 0.25rem;
+}
+
+.portrait-arch {
+  aspect-ratio: 4 / 3.6;
+  border-radius: 160px 160px 22px 22px;
+  background: linear-gradient(145deg, var(--bg-sage) 0%, var(--bg-terracotta-soft) 100%);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.55);
+}
+
+.portrait-arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.floating-badge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--brand-primary);
+}
+
+.floating-badge-top {
+  top: 16px;
+  left: -6px;
+  animation: badgeBob 5s ease-in-out infinite alternate;
+}
+
+.floating-badge-bottom {
+  bottom: 16px;
+  right: -6px;
+  color: var(--brand-accent-dark);
+  animation: badgeBob 6s ease-in-out infinite alternate-reverse;
+}
+
+.grad-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.grad-progress-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.grad-progress-head strong {
+  color: var(--brand-primary);
+}
+
+.grad-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.grad-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent));
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Artigos, Galeria, Depoimentos e Skeleton */
+.articles-grid,
+.testimonials-grid,
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.article-card,
+.testimonial-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  height: 100%;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.26s ease,
+    border-color 0.26s ease;
+}
+
+.article-card:hover,
+.testimonial-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(39, 83, 59, 0.28);
+}
+
+.quote-mark {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  line-height: 0.8;
+  color: var(--brand-accent);
+  opacity: 0.7;
+}
+
+.gallery-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+  height: 100%;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.26s ease;
+}
+
+.gallery-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.gallery-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(135deg, var(--bg-sage), var(--bg-terracotta-soft));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--brand-primary);
+}
+
+.gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gallery-card:hover .gallery-thumb img {
+  transform: scale(1.05);
+}
+
+.gallery-body {
+  padding: 1.1rem 1.2rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.skeleton-block {
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--bg-subtle) 25%, #ebe6dc 50%, var(--bg-subtle) 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes badgeBob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
 .header-actions {
@@ -1211,7 +1479,10 @@ dialog.app-dialog::backdrop {
   .contact-layout,
   .contact-card,
   .projects-grid,
-  .services-grid {
+  .services-grid,
+  .articles-grid,
+  .testimonials-grid,
+  .gallery-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1222,6 +1493,10 @@ dialog.app-dialog::backdrop {
 
   .nav-links {
     display: none;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
   }
 }
 

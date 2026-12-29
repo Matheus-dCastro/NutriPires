@@ -2,24 +2,33 @@ import { useCallback, useEffect, useState } from 'react';
 import { MOCK_PORTFOLIO } from '../data/mockPortfolio';
 import {
   deleteAcademicItem,
+  deleteArticle,
+  deleteGalleryItem,
   deleteInterestArea,
   deleteProject,
   deleteServiceOffering,
+  deleteTestimonial,
   fetchPortfolio,
   resetDemoData,
   saveAcademicItem,
+  saveArticle,
+  saveGalleryItem,
   saveInterestArea,
   saveProject,
   saveServiceOffering,
+  saveTestimonial,
   updateProfile,
 } from '../services/portfolioService';
 import type {
   AcademicItem,
+  ArticleItem,
+  GalleryItem,
   InterestArea,
   PortfolioData,
   PortfolioProject,
   ServiceOffering,
   SiteProfile,
+  TestimonialItem,
 } from '../types/portfolio';
 
 export function usePortfolio(includeDrafts: boolean) {
@@ -197,6 +206,108 @@ export function usePortfolio(includeDrafts: boolean) {
     [reload]
   );
 
+  const handleSaveArticle = useCallback(
+    async (item: Omit<ArticleItem, 'id'> & { id?: string }) => {
+      setSaving(true);
+      setError(null);
+      try {
+        await saveArticle(item);
+        await reload();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Erro ao salvar artigo.');
+        throw err;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [reload]
+  );
+
+  const handleDeleteArticle = useCallback(
+    async (id: string) => {
+      setSaving(true);
+      setError(null);
+      try {
+        await deleteArticle(id);
+        await reload();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Erro ao remover artigo.');
+        throw err;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [reload]
+  );
+
+  const handleSaveGallery = useCallback(
+    async (item: Omit<GalleryItem, 'id'> & { id?: string }) => {
+      setSaving(true);
+      setError(null);
+      try {
+        await saveGalleryItem(item);
+        await reload();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Erro ao salvar foto da galeria.');
+        throw err;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [reload]
+  );
+
+  const handleDeleteGallery = useCallback(
+    async (id: string) => {
+      setSaving(true);
+      setError(null);
+      try {
+        await deleteGalleryItem(id);
+        await reload();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Erro ao remover item da galeria.');
+        throw err;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [reload]
+  );
+
+  const handleSaveTestimonial = useCallback(
+    async (item: Omit<TestimonialItem, 'id'> & { id?: string }) => {
+      setSaving(true);
+      setError(null);
+      try {
+        await saveTestimonial(item);
+        await reload();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Erro ao salvar depoimento.');
+        throw err;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [reload]
+  );
+
+  const handleDeleteTestimonial = useCallback(
+    async (id: string) => {
+      setSaving(true);
+      setError(null);
+      try {
+        await deleteTestimonial(id);
+        await reload();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Erro ao remover depoimento.');
+        throw err;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [reload]
+  );
+
   const handleResetDemo = useCallback(() => {
     const fresh = resetDemoData();
     setData(fresh);
@@ -217,6 +328,12 @@ export function usePortfolio(includeDrafts: boolean) {
     deleteProject: handleDeleteProject,
     saveInterest: handleSaveInterest,
     deleteInterest: handleDeleteInterest,
+    saveArticle: handleSaveArticle,
+    deleteArticle: handleDeleteArticle,
+    saveGallery: handleSaveGallery,
+    deleteGallery: handleDeleteGallery,
+    saveTestimonial: handleSaveTestimonial,
+    deleteTestimonial: handleDeleteTestimonial,
     resetDemo: handleResetDemo,
   };
 }

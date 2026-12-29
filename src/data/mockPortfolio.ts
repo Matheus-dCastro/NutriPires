@@ -10,7 +10,7 @@ export const MOCK_PORTFOLIO: PortfolioData = {
     brandName: 'NutriPires',
     fullName: 'Bruna Pires',
     academicBadge: 'Graduanda em Nutrição • 7º Semestre',
-    headline: 'Nutrição baseada em evidências, acolhimento e ciência aplicada à vida real.',
+    headline: 'Nutrição baseada em *evidências*, acolhimento e *ciência* aplicada à vida real.',
     shortBio:
       'Estudante de Nutrição dedicada à pesquisa clínica, educação alimentar e projetos de extensão universitária. Transformo evidência científica em informação acessível e gentil.',
     aboutText:
@@ -18,7 +18,11 @@ export const MOCK_PORTFOLIO: PortfolioData = {
     university: 'Bacharelado em Nutrição — Universidade Federal',
     city: 'Belo Horizonte, MG',
     availabilityLabel: 'Aberta a estágios, iniciação científica e projetos educativos',
+    currentSemester: 7,
+    totalSemesters: 8,
+    graduationForecast: 'Dez/2026',
     avatarUrl: '',
+    cvUrl: '',
     contactEmail: 'contato.nutripires@gmail.com',
     whatsappUrl: 'https://wa.me/5500000000000',
     instagramUrl: 'https://instagram.com/nutripires',
@@ -31,6 +35,9 @@ export const MOCK_PORTFOLIO: PortfolioData = {
       showServices: true,
       showAcademic: true,
       showProjects: true,
+      showArticles: true,
+      showGallery: true,
+      showTestimonials: true,
       showContact: true,
     },
   },
@@ -235,6 +242,114 @@ export const MOCK_PORTFOLIO: PortfolioData = {
       externalUrl: '',
       featured: false,
       sortOrder: 4,
+      isPublished: true,
+    },
+  ],
+  articles: [
+    {
+      id: 'art-1',
+      title: 'Como ler a nova rotulagem nutricional frontal sem cair em mitos',
+      category: 'Rotulagem & Consumo',
+      readTime: '3 min',
+      publishedLabel: 'Out 2025',
+      summary:
+        'Entenda o que significam as lupas da ANVISA para açúcares adicionados, gordura saturada e sódio — e por que a lista de ingredientes continua sendo sua maior aliada.',
+      content:
+        'A nova rotulagem frontal (a lupa preta na frente das embalagens) foi um avanço importante para decisões mais conscientes no supermercado. Porém, um alimento sem lupa não é automaticamente nutritivo, assim como um alimento com lupa não precisa ser demonizado.\n\nO segredo está em olhar o conjunto: a lista de ingredientes vem sempre em ordem decrescente de quantidade. Quanto mais reconhecíveis forem os ingredientes (como farinha integral, cacau, aveia, azeite) e menor a presença de aditivos cosméticos, mais próximo de um alimento minimamente processado ele está.\n\nNa prática, usar o Guia Alimentar para a População Brasileira como bússola simplifica escolhas sem gerar ansiedade.',
+      referencesText:
+        'ANVISA — RDC nº 429/2020 e IN nº 75/2020; Ministério da Saúde — Guia Alimentar para a População Brasileira.',
+      sortOrder: 1,
+      isPublished: true,
+    },
+    {
+      id: 'art-2',
+      title: 'Fibras solúveis e microbiota: o que a ciência realmente mostra',
+      category: 'Nutrição Clínica',
+      readTime: '4 min',
+      publishedLabel: 'Nov 2025',
+      summary:
+        'Por que a variedade de alimentos vegetais ao longo da semana importa tanto quanto a quantidade total de fibras no prato.',
+      content:
+        'Bactérias benéficas intestinais fermentam diferentes tipos de fibras prebióticas, produzindo ácidos graxos de cadeia curta (como o butirato), essenciais para a integridade da barreira intestinal e modulação inflamatória.\n\nMais do que suplementar isoladamente, estudos observacionais e clínicos apontam que diversificar fontes naturais — leguminosas (feijão, lentilha, grão-de-bico), frutas com casca, aveia, sementes e hortaliças variadas — promove maior riqueza microbiana.\n\nPequenas trocas consistentes no dia a dia costumam gerar resultados muito mais sustentáveis do que protocolos restritivos.',
+      referencesText:
+        'Makki K. et al., Cell Host & Microbe (2018); Diretrizes de Nutrição e Microbiota Intestinal.',
+      sortOrder: 2,
+      isPublished: true,
+    },
+    {
+      id: 'art-3',
+      title: 'Por que dietas restritivas aumentam o episódio de comer emocional',
+      category: 'Comportamento Alimentar',
+      readTime: '3 min',
+      publishedLabel: 'Dez 2025',
+      summary:
+        'A relação entre privação calórica severa, culpa alimentar e a importância de construir autonomia com acolhimento.',
+      content:
+        'Quando a alimentação é guiada exclusivamente por proibições rígidas, o cérebro interpreta a restrição como escassez, aumentando o foco atencional em alimentos altamente palatáveis.\n\nAo trabalhar sinais internos de fome e saciedade junto à organização prática das refeições, o indivíduo recupera a confiança nas próprias escolhas e reduz o ciclo restrição–exagero–culpa.',
+      referencesText:
+        'Alvarenga M. et al., Nutrição Comportamental (2ª ed.); Tribole E. & Resch E., Intuitive Eating.',
+      sortOrder: 3,
+      isPublished: true,
+    },
+  ],
+  gallery: [
+    {
+      id: 'gal-1',
+      title: 'Oficina "Descomplicando Rótulos"',
+      caption: 'Dinâmica prática com embalagens reais realizada com estudantes do ensino médio na rede pública.',
+      eventLabel: 'Extensão Universitária • 2025',
+      imageUrl: '',
+      sortOrder: 1,
+      isPublished: true,
+    },
+    {
+      id: 'gal-2',
+      title: 'Apresentação Oral na Mostra de Iniciação Científica',
+      caption: 'Exposição dos resultados preliminares sobre consumo alimentar em universitários.',
+      eventLabel: 'Congresso Acadêmico • 2025',
+      imageUrl: '',
+      sortOrder: 2,
+      isPublished: true,
+    },
+    {
+      id: 'gal-3',
+      title: 'Aula Prática de Antropometria (Monitoria)',
+      caption: 'Apoio aos alunos do 4º período em avaliação de dobras cutâneas e bioimpedância.',
+      eventLabel: 'Monitoria • 2024',
+      imageUrl: '',
+      sortOrder: 3,
+      isPublished: true,
+    },
+  ],
+  testimonials: [
+    {
+      id: 'test-1',
+      authorName: 'Profa. Dra. Helena Vasconcelos',
+      authorRole: 'Orientadora de Iniciação Científica',
+      institution: 'Departamento de Nutrição — Universidade Federal',
+      quote:
+        'Bruna une rigor metodológico raro na graduação com uma sensibilidade admirável para comunicar ciência. Sua dedicação na coleta e análise de dados elevou a qualidade do nosso grupo de pesquisa.',
+      sortOrder: 1,
+      isPublished: true,
+    },
+    {
+      id: 'test-2',
+      authorName: 'Nut. Camila Ribeiro (CRN-9)',
+      authorRole: 'Nutricionista RT • Supervisora de Estágio',
+      institution: 'Restaurante Universitário (UAN)',
+      quote:
+        'Durante o estágio supervisionado, demonstrou proatividade, organização impecável nas fichas técnicas e liderou uma campanha educativa que reduziu concretamente o desperdício no refeitório.',
+      sortOrder: 2,
+      isPublished: true,
+    },
+    {
+      id: 'test-3',
+      authorName: 'Coord. Marcos Vinícius',
+      authorRole: 'Coordenação Pedagógica',
+      institution: 'Escola Estadual Horizonte',
+      quote:
+        'A oficina sobre rotulagem nutricional encantou os alunos do ensino médio. A cartilha entregue pela Bruna segue sendo utilizada pelos professores de biologia até hoje.',
+      sortOrder: 3,
       isPublished: true,
     },
   ],

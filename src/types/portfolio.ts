@@ -3,6 +3,9 @@ export interface SectionsConfig {
   showServices: boolean;
   showAcademic: boolean;
   showProjects: boolean;
+  showArticles: boolean;
+  showGallery: boolean;
+  showTestimonials: boolean;
   showContact: boolean;
 }
 
@@ -17,7 +20,11 @@ export interface SiteProfile {
   university: string;
   city: string;
   availabilityLabel: string;
+  currentSemester: number;
+  totalSemesters: number;
+  graduationForecast: string;
   avatarUrl: string;
+  cvUrl: string;
   contactEmail: string;
   whatsappUrl: string;
   instagramUrl: string;
@@ -92,6 +99,39 @@ export interface ServiceOffering {
   isPublished: boolean;
 }
 
+export interface TestimonialItem {
+  id: string;
+  authorName: string;
+  authorRole: string;
+  institution: string;
+  quote: string;
+  sortOrder: number;
+  isPublished: boolean;
+}
+
+export interface ArticleItem {
+  id: string;
+  title: string;
+  category: string;
+  readTime: string;
+  summary: string;
+  content: string;
+  referencesText: string;
+  publishedLabel: string;
+  sortOrder: number;
+  isPublished: boolean;
+}
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  caption: string;
+  eventLabel: string;
+  imageUrl: string;
+  sortOrder: number;
+  isPublished: boolean;
+}
+
 export interface ContactInquiry {
   id: string;
   senderName: string;
@@ -125,6 +165,9 @@ export interface PortfolioData {
   services: ServiceOffering[];
   academicItems: AcademicItem[];
   projects: PortfolioProject[];
+  articles: ArticleItem[];
+  gallery: GalleryItem[];
+  testimonials: TestimonialItem[];
 }
 
 export interface AdminSession {

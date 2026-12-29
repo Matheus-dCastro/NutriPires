@@ -3,13 +3,17 @@ import { AboutSection } from './components/AboutSection';
 import { AcademicTimeline } from './components/AcademicTimeline';
 import { AdminLoginView } from './components/admin/AdminLoginView';
 import { AdminPanel } from './components/admin/AdminPanel';
+import { ArticlesSection } from './components/ArticlesSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
+import { GallerySection } from './components/GallerySection';
 import { Hero } from './components/Hero';
 import { Navbar } from './components/Navbar';
+import { PortfolioSkeleton } from './components/PortfolioSkeleton';
 import { ProjectsSection } from './components/ProjectsSection';
 import { ScrollChrome } from './components/ScrollChrome';
 import { ServicesSection } from './components/ServicesSection';
+import { TestimonialsSection } from './components/TestimonialsSection';
 import { useAuth } from './hooks/useAuth';
 import { usePortfolio } from './hooks/usePortfolio';
 import { PatientsLabPage } from './pages/PatientsLabPage';
@@ -95,7 +99,16 @@ export function App() {
     return <PatientsLabPage onGoPublic={navigateToPublic} />;
   }
 
-  const { profile, interestAreas, services, academicItems, projects } = portfolio.data;
+  const {
+    profile,
+    interestAreas,
+    services,
+    academicItems,
+    projects,
+    articles,
+    gallery,
+    testimonials,
+  } = portfolio.data;
   const { sectionsConfig } = profile;
 
   return (
@@ -127,6 +140,12 @@ export function App() {
             onDeleteProject={portfolio.deleteProject}
             onSaveInterest={portfolio.saveInterest}
             onDeleteInterest={portfolio.deleteInterest}
+            onSaveArticle={portfolio.saveArticle}
+            onDeleteArticle={portfolio.deleteArticle}
+            onSaveGallery={portfolio.saveGallery}
+            onDeleteGallery={portfolio.deleteGallery}
+            onSaveTestimonial={portfolio.saveTestimonial}
+            onDeleteTestimonial={portfolio.deleteTestimonial}
             onResetDemo={portfolio.resetDemo}
           />
         ) : (
@@ -137,6 +156,8 @@ export function App() {
             onGoPublic={navigateToPublic}
           />
         )
+      ) : portfolio.loading ? (
+        <PortfolioSkeleton />
       ) : (
         <main>
           <Hero
@@ -163,6 +184,18 @@ export function App() {
 
           {sectionsConfig.showProjects && (
             <ProjectsSection projects={projects} />
+          )}
+
+          {sectionsConfig.showArticles && (
+            <ArticlesSection articles={articles} />
+          )}
+
+          {sectionsConfig.showGallery && (
+            <GallerySection items={gallery} />
+          )}
+
+          {sectionsConfig.showTestimonials && (
+            <TestimonialsSection items={testimonials} />
           )}
 
           {sectionsConfig.showContact && (

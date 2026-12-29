@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { submitContactInquiry } from '../services/portfolioService';
 import type { SiteProfile } from '../types/portfolio';
+import { BotanicalAccent } from './BotanicalAccent';
 import { Reveal } from './Reveal';
 
 interface ContactSectionProps {
@@ -139,7 +140,10 @@ export function ContactSection({
       <div className="container">
         <Reveal>
           <div className="contact-layout">
-            <div className="contact-card contact-card-vertical">
+            <div className="contact-card contact-card-vertical" style={{ position: 'relative', overflow: 'hidden' }}>
+              <BotanicalAccent
+                className="botanical-hero-right"
+              />
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
                 <span
                   className="pill"

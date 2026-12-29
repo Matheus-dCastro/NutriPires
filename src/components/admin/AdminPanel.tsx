@@ -20,11 +20,18 @@ import {
   type MediaAsset,
   type MediaFolder,
 } from '../../services/storageService';
+import {
+  ArticlesAdminTab,
+  GalleryAdminTab,
+  TestimonialsAdminTab,
+} from './ContentExtrasTabs';
 import { InquiriesTab } from './InquiriesTab';
 import type {
   AcademicItem,
   AcademicKind,
   AdminSession,
+  ArticleItem,
+  GalleryItem,
   InterestArea,
   InterestIcon,
   PortfolioData,
@@ -32,6 +39,7 @@ import type {
   ProjectCategory,
   ServiceOffering,
   SiteProfile,
+  TestimonialItem,
 } from '../../types/portfolio';
 
 interface AdminPanelProps {
@@ -49,6 +57,12 @@ interface AdminPanelProps {
   onDeleteProject: (id: string) => Promise<void>;
   onSaveInterest: (item: Omit<InterestArea, 'id'> & { id?: string }) => Promise<void>;
   onDeleteInterest: (id: string) => Promise<void>;
+  onSaveArticle: (item: Omit<ArticleItem, 'id'> & { id?: string }) => Promise<void>;
+  onDeleteArticle: (id: string) => Promise<void>;
+  onSaveGallery: (item: Omit<GalleryItem, 'id'> & { id?: string }) => Promise<void>;
+  onDeleteGallery: (id: string) => Promise<void>;
+  onSaveTestimonial: (item: Omit<TestimonialItem, 'id'> & { id?: string }) => Promise<void>;
+  onDeleteTestimonial: (id: string) => Promise<void>;
   onResetDemo: () => void;
 }
 
@@ -57,6 +71,9 @@ type AdminTab =
   | 'servicos'
   | 'propostas'
   | 'projetos'
+  | 'notas'
+  | 'galeria'
+  | 'depoimentos'
   | 'formacao'
   | 'areas'
   | 'midia';
@@ -76,6 +93,12 @@ export function AdminPanel({
   onDeleteProject,
   onSaveInterest,
   onDeleteInterest,
+  onSaveArticle,
+  onDeleteArticle,
+  onSaveGallery,
+  onDeleteGallery,
+  onSaveTestimonial,
+  onDeleteTestimonial,
   onResetDemo,
 }: AdminPanelProps) {
   const [tab, setTab] = useState<AdminTab>('perfil');
@@ -358,13 +381,16 @@ export function AdminPanel({
       <div className="admin-tabs" role="tablist">
         {(
           [
-            ['perfil', 'Perfil & Foto'],
+            ['perfil', 'Perfil & CV'],
             ['propostas', 'Propostas'],
             ['servicos', `Serviços (${data.services.length})`],
             ['projetos', `Projetos (${data.projects.length})`],
+            ['notas', `Notas (${data.articles.length})`],
+            ['galeria', `Galeria (${data.gallery.length})`],
+            ['depoimentos', `Depoimentos (${data.testimonials.length})`],
             ['formacao', `Formação (${data.academicItems.length})`],
             ['areas', `Áreas (${data.interestAreas.length})`],
-            ['midia', 'Mídia & Fotos'],
+            ['midia', 'Mídia'],
           ] as Array<[AdminTab, string]>
         ).map(([key, label]) => (
           <button
@@ -426,6 +452,34 @@ export function AdminPanel({
                     Remover Foto
                   </button>
                 )}
+
+                <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
+                  <FileText size={15} />
+                  {uploadingField === 'cvPdf' ? 'Enviando CV...' : 'Enviar Currículo (PDF)'}
+                  <input
+                    type="file"
+                    accept="application/pdf"
+                    hidden
+                    disabled={uploadingField === 'cvPdf'}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      void handleFileUpload(file, 'materials', 'cvPdf', (url) =>
+                        setProfileForm((prev) => ({ ...prev, cvUrl: url }))
+                      );
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+
+                {profileForm.cvUrl && (
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => setProfileForm({ ...profileForm, cvUrl: '' })}
+                  >
+                    Remover CV
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -482,7 +536,9 @@ export function AdminPanel({
             </div>
 
             <div className="field full">
-              <label htmlFor="headline">Frase Principal (Hero)</label>
+              <label htmlFor="headline">
+                Frase Principal (use *palavra* para destaque itálico editorial)
+              </label>
               <input
                 id="headline"
                 value={profileForm.headline}
@@ -490,6 +546,53 @@ export function AdminPanel({
                   setProfileForm({ ...profileForm, headline: e.target.value })
                 }
                 required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="currSem">Semestre Atual / Total de Semestres</label>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                <input
+                  id="currSem"
+                  type="number"
+                  min={1}
+                  max={12}
+                  value={profileForm.currentSemester}
+                  onChange={(e) =>
+                    setProfileForm({
+                      ...profileForm,
+                      currentSemester: Number(e.target.value) || 1,
+                    })
+                  }
+                />
+                <input
+                  aria-label="Total de semestres"
+                  type="number"
+                  min={1}
+                  max={12}
+                  value={profileForm.totalSemesters}
+                  onChange={(e) =>
+                    setProfileForm({
+                      ...profileForm,
+                      totalSemesters: Number(e.target.value) || 8,
+                    })
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="gradForecast">Previsão de Formatura</label>
+              <input
+                id="gradForecast"
+                placeholder="Ex.: Dez/2026"
+                value={profileForm.graduationForecast}
+                onChange={(e) =>
+                  setProfileForm({
+                    ...profileForm,
+                    graduationForecast: e.target.value,
+                  })
+                }
               />
             </div>
 
@@ -631,6 +734,9 @@ export function AdminPanel({
                 ['showServices', 'Exibir Vitrine de Serviços'],
                 ['showAcademic', 'Exibir seção Formação'],
                 ['showProjects', 'Exibir seção Projetos'],
+                ['showArticles', 'Exibir Notas Científicas'],
+                ['showGallery', 'Exibir Galeria de Vivências'],
+                ['showTestimonials', 'Exibir Depoimentos'],
                 ['showContact', 'Exibir seção Contato'],
               ] as const
             ).map(([key, label]) => (
@@ -663,6 +769,38 @@ export function AdminPanel({
       )}
 
       {tab === 'propostas' && <InquiriesTab onNotify={showSavedToast} />}
+
+      {tab === 'notas' && (
+        <ArticlesAdminTab
+          items={data.articles}
+          saving={saving}
+          onSave={onSaveArticle}
+          onDelete={onDeleteArticle}
+          onNotify={showSavedToast}
+        />
+      )}
+
+      {tab === 'galeria' && (
+        <GalleryAdminTab
+          items={data.gallery}
+          saving={saving}
+          uploadingField={uploadingField}
+          onUploadFile={handleFileUpload}
+          onSave={onSaveGallery}
+          onDelete={onDeleteGallery}
+          onNotify={showSavedToast}
+        />
+      )}
+
+      {tab === 'depoimentos' && (
+        <TestimonialsAdminTab
+          items={data.testimonials}
+          saving={saving}
+          onSave={onSaveTestimonial}
+          onDelete={onDeleteTestimonial}
+          onNotify={showSavedToast}
+        />
+      )}
 
       {tab === 'servicos' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
