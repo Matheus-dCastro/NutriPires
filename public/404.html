@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>NutriPires — Redirecionando...</title>
+    <script>
+      // Suporte a rotas diretas (como /admin) no GitHub Pages e domínio próprio.
+      (function () {
+        var loc = window.location;
+        var base = loc.pathname.indexOf('/NutriPires/') === 0 ? '/NutriPires/' : '/';
+        var relativePath = loc.pathname.slice(base.length);
+        var query = loc.search ? '&q=' + encodeURIComponent(loc.search.slice(1)) : '';
+        var hash = loc.hash || '';
+        loc.replace(
+          loc.origin +
+            base +
+            '?redirect=' +
+            encodeURIComponent('/' + relativePath) +
+            query +
+            hash
+        );
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

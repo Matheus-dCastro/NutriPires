@@ -1,0 +1,39 @@
+:root {
+  /* Paleta Botânica Editorial */
+  --bg-canvas: #faf8f4;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2eee6;
+  --bg-sage: #ebf2ec;
+  --bg-terracotta-soft: #f9ede6;
+
+  --text-primary: #1d2922;
+  --text-secondary: #4e5d53;
+  --text-muted: #6c7a70;
+
+  --brand-primary: #27533b;
+  --brand-primary-hover: #1d402d;
+  --brand-accent: #c4734e;
+  --brand-accent-dark: #9c5534;
+
+  --border-subtle: #e5e0d5;
+  --border-strong: #cfc8b8;
+
+  --danger: #b43c3c;
+  --danger-bg: #fdecec;
+
+  /* Tipografia */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Layout e Raio */
+  --container-max: 1120px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* Sombras suaves */
+  --shadow-sm: 0 2px 10px rgba(29, 41, 34, 0.05);
+  --shadow-md: 0 12px 30px rgba(29, 41, 34, 0.08);
+  --shadow-lg: 0 24px 56px rgba(29, 41, 34, 0.14);
+}
