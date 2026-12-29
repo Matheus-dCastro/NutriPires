@@ -8,28 +8,47 @@ import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { Navbar } from './components/Navbar';
 import { ProjectsSection } from './components/ProjectsSection';
+import { ScrollChrome } from './components/ScrollChrome';
 import { ServicesSection } from './components/ServicesSection';
 import { useAuth } from './hooks/useAuth';
 import { usePortfolio } from './hooks/usePortfolio';
+import { PatientsLabPage } from './pages/PatientsLabPage';
+
+type AppRoute = 'public' | 'admin' | 'patients';
 
 function getNormalizedBase(): string {
   const base = import.meta.env.BASE_URL || '/';
   return base.endsWith('/') ? base : `${base}/`;
 }
 
-function checkIsAdminRoute(): boolean {
+function detectRoute(): AppRoute {
   const pathname = window.location.pathname.replace(/\/+$/, '');
   const hash = window.location.hash.replace(/\/+$/, '');
-  return (
+
+  if (
+    import.meta.env.DEV &&
+    (pathname === '/pacientes' ||
+      pathname.endsWith('/pacientes') ||
+      hash === '#/pacientes' ||
+      hash === '#pacientes')
+  ) {
+    return 'patients';
+  }
+
+  if (
     pathname === '/admin' ||
     pathname.endsWith('/admin') ||
     hash === '#/admin' ||
     hash === '#admin'
-  );
+  ) {
+    return 'admin';
+  }
+
+  return 'public';
 }
 
 export function App() {
-  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => {
+  const [route, setRoute] = useState<AppRoute>(() => {
     const params = new URLSearchParams(window.location.search);
     const redirect = params.get('redirect');
     if (redirect) {
@@ -39,16 +58,17 @@ export function App() {
       const nextUrl = `${base}${cleanRel}${originalQuery ? `?${originalQuery}` : ''}${window.location.hash}`;
       window.history.replaceState(null, '', nextUrl);
     }
-    return checkIsAdminRoute();
+    return detectRoute();
   });
 
   const [selectedServiceSubject, setSelectedServiceSubject] = useState('');
 
   const auth = useAuth();
+  const isAdminRoute = route === 'admin';
   const portfolio = usePortfolio(isAdminRoute && auth.isAdmin);
 
   useEffect(() => {
-    const syncRoute = () => setIsAdminRoute(checkIsAdminRoute());
+    const syncRoute = () => setRoute(detectRoute());
     window.addEventListener('popstate', syncRoute);
     window.addEventListener('hashchange', syncRoute);
     return () => {
@@ -60,7 +80,7 @@ export function App() {
   function navigateToPublic() {
     const base = getNormalizedBase();
     window.history.pushState(null, '', base);
-    setIsAdminRoute(false);
+    setRoute('public');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -70,11 +90,18 @@ export function App() {
     el?.scrollIntoView({ behavior: 'smooth' });
   }
 
+  // Tela independente de Gestão de Pacientes (somente em desenvolvimento local, fora do deploy)
+  if (import.meta.env.DEV && route === 'patients') {
+    return <PatientsLabPage onGoPublic={navigateToPublic} />;
+  }
+
   const { profile, interestAreas, services, academicItems, projects } = portfolio.data;
   const { sectionsConfig } = profile;
 
   return (
     <>
+      {!isAdminRoute && <ScrollChrome />}
+
       <Navbar
         profile={profile}
         isAdminRoute={isAdminRoute}
@@ -141,7 +168,6 @@ export function App() {
           {sectionsConfig.showContact && (
             <ContactSection
               profile={profile}
-              services={services}
               preselectedSubject={selectedServiceSubject}
             />
           )}

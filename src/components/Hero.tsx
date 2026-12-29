@@ -26,7 +26,7 @@ export function Hero({
   return (
     <section id="inicio" className="hero-section">
       <div className="container hero-grid">
-        <div className="hero-copy">
+        <div className="hero-copy hero-stagger">
           <div>
             <span className="pill">
               <Sparkles size={14} aria-hidden="true" />
@@ -59,7 +59,7 @@ export function Hero({
           </div>
         </div>
 
-        <aside className="hero-card" aria-label="Resumo da graduanda">
+        <aside className="hero-card hero-card-animated" aria-label="Resumo da graduanda">
           <div className="portrait-frame">
             {profile.avatarUrl ? (
               <img

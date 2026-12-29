@@ -10,8 +10,8 @@ Portfólio acadêmico e profissional desenvolvido para **graduanda em Nutrição
 - **Vitrine Profissional & Captação de Trabalhos**:
   - Seção dinâmica de **Serviços & Colaborações** (palestras, oficinas, materiais educativos, conteúdo científico e estágios) com botão que já pré-preenche o **Formulário de Proposta/Contato**.
   - Mensagens enviadas chegam na aba **Propostas** do painel administrativo (inserção pública, leitura restrita ao Gmail único via RLS).
-- **Gestão de Pacientes (Apenas Protótipo Local — fora do deploy)**:
-  - Aba **Pacientes (Ideia Local)** visível **somente em `npm run dev`** (`import.meta.env.DEV`) como rascunho de evolução futura — removida automaticamente no build de produção (`npm run build` / GitHub Pages) e comentada em `supabase/schema.sql`. Dados ficam somente em memória (nunca no `localStorage`).
+- **Gestão de Pacientes (Tela Separada — Protótipo Local fora do deploy)**:
+  - Tela independente acessível apenas localmente em **`/pacientes`** (`http://localhost:5174/pacientes`), totalmente separada do `/admin` do portfólio — removida automaticamente no build de produção (`npm run build` / GitHub Pages) e comentada em `supabase/schema.sql`. Dados ficam somente em memória (nunca no `localStorage`).
 - **Gestão 100% Dinâmica (CMS integrado)**:
   - Edição de perfil, textos, links (Instagram, LinkedIn, Lattes, WhatsApp) e visibilidade das seções sem mexer no código nem fazer novo deploy.
   - CRUD completo de **Serviços**, **Projetos/Estágios**, **Trajetória Acadêmica** e **Áreas de Foco**.

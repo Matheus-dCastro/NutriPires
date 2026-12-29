@@ -1,5 +1,6 @@
 import { Apple, Heart, Leaf, Microscope, Sparkles, Users } from 'lucide-react';
 import type { InterestArea, InterestIcon, SiteProfile } from '../types/portfolio';
+import { Reveal } from './Reveal';
 
 interface AboutSectionProps {
   profile: SiteProfile;
@@ -32,7 +33,7 @@ export function AboutSection({ profile, areas }: AboutSectionProps) {
   return (
     <section id="sobre" className="section section-tinted">
       <div className="container">
-        <div className="section-header">
+        <Reveal className="section-header">
           <span className="pill">Sobre &amp; Propósito</span>
           <h2 className="section-title">
             Olá, eu sou {profile.fullName}
@@ -40,24 +41,26 @@ export function AboutSection({ profile, areas }: AboutSectionProps) {
           <p className="section-lead">
             Construindo uma base científica sólida e humana durante a graduação em Nutrição.
           </p>
-        </div>
+        </Reveal>
 
         <div className="about-grid">
-          <div className="about-story">
+          <Reveal className="about-story" delay={80}>
             {paragraphs.map((text, idx) => (
               <p key={idx}>{text}</p>
             ))}
-          </div>
+          </Reveal>
 
           <div className="areas-grid">
-            {areas.map((area) => (
-              <article key={area.id} className="area-card">
-                <div className="area-icon" aria-hidden="true">
-                  <AreaIcon icon={area.icon} />
-                </div>
-                <h3>{area.title}</h3>
-                <p>{area.description}</p>
-              </article>
+            {areas.map((area, idx) => (
+              <Reveal key={area.id} delay={idx * 90}>
+                <article className="area-card" style={{ height: '100%' }}>
+                  <div className="area-icon" aria-hidden="true">
+                    <AreaIcon icon={area.icon} />
+                  </div>
+                  <h3>{area.title}</h3>
+                  <p>{area.description}</p>
+                </article>
+              </Reveal>
             ))}
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ExternalLink, X } from 'lucide-react';
 import type { PortfolioProject, ProjectCategory } from '../types/portfolio';
+import { Reveal } from './Reveal';
 
 interface ProjectsSectionProps {
   projects: PortfolioProject[];
@@ -37,7 +38,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
   return (
     <section id="projetos" className="section section-tinted">
       <div className="container">
-        <div className="section-header">
+        <Reveal className="section-header">
           <span className="pill">Portfólio Prático</span>
           <h2 className="section-title">
             Projetos, Estágios &amp; Materiais Educativos
@@ -45,7 +46,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
           <p className="section-lead">
             Experiências supervisionadas, ações de extensão e conteúdos desenvolvidos ao longo da graduação.
           </p>
-        </div>
+        </Reveal>
 
         <div className="filter-bar" role="tablist" aria-label="Filtrar projetos por categoria">
           {(Object.keys(CATEGORY_LABELS) as Array<ProjectCategory | 'todos'>).map((cat) => (
@@ -68,8 +69,12 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
           </p>
         ) : (
           <div className="projects-grid">
-            {filtered.map((project) => (
-              <article key={project.id} className="project-card">
+            {filtered.map((project, idx) => (
+              <article
+                key={`${activeCategory}-${project.id}`}
+                className="project-card"
+                style={{ animationDelay: `${idx * 65}ms` }}
+              >
                 {project.coverUrl && (
                   <div className="project-cover">
                     <img

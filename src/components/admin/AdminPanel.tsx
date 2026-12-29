@@ -21,7 +21,6 @@ import {
   type MediaFolder,
 } from '../../services/storageService';
 import { InquiriesTab } from './InquiriesTab';
-import { PatientsTab } from './PatientsTab';
 import type {
   AcademicItem,
   AcademicKind,
@@ -56,7 +55,6 @@ interface AdminPanelProps {
 type AdminTab =
   | 'perfil'
   | 'servicos'
-  | 'pacientes'
   | 'propostas'
   | 'projetos'
   | 'formacao'
@@ -361,9 +359,6 @@ export function AdminPanel({
         {(
           [
             ['perfil', 'Perfil & Foto'],
-            ...(import.meta.env.DEV
-              ? ([['pacientes', 'Pacientes (Ideia Local)']] as Array<[AdminTab, string]>)
-              : []),
             ['propostas', 'Propostas'],
             ['servicos', `Serviços (${data.services.length})`],
             ['projetos', `Projetos (${data.projects.length})`],
@@ -598,9 +593,10 @@ export function AdminPanel({
             </div>
 
             <div className="field">
-              <label htmlFor="whatsappUrl">WhatsApp URL</label>
+              <label htmlFor="whatsappUrl">WhatsApp (URL wa.me ou apenas o número com DDD)</label>
               <input
                 id="whatsappUrl"
+                placeholder="Ex.: https://wa.me/5531999999999 ou 31999999999"
                 value={profileForm.whatsappUrl}
                 onChange={(e) =>
                   setProfileForm({ ...profileForm, whatsappUrl: e.target.value })
@@ -664,10 +660,6 @@ export function AdminPanel({
             </button>
           </div>
         </form>
-      )}
-
-      {import.meta.env.DEV && tab === 'pacientes' && (
-        <PatientsTab onNotify={showSavedToast} />
       )}
 
       {tab === 'propostas' && <InquiriesTab onNotify={showSavedToast} />}

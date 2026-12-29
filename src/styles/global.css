@@ -96,10 +96,21 @@ select {
 .btn-primary {
   background: var(--brand-primary);
   color: #ffffff;
+  box-shadow: 0 6px 18px rgba(39, 83, 59, 0.2);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--brand-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(39, 83, 59, 0.28);
+}
+
+.btn svg {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn:hover:not(:disabled) svg {
+  transform: translateX(3px);
 }
 
 .btn-secondary {
@@ -207,14 +218,34 @@ select {
 }
 
 .nav-links a {
+  position: relative;
   font-size: 0.94rem;
   font-weight: 500;
   color: var(--text-secondary);
-  transition: color 0.15s ease;
+  padding-block: 0.25rem;
+  transition: color 0.2s ease;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--brand-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-links a:hover {
   color: var(--brand-primary);
+}
+
+.nav-links a:hover::after {
+  transform: scaleX(1);
 }
 
 .header-actions {
@@ -244,10 +275,42 @@ select {
    ============================================================================ */
 
 .hero-section {
+  position: relative;
+  overflow: hidden;
   padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(3rem, 6vw, 4.5rem);
 }
 
+.hero-section::before,
+.hero-section::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(64px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-section::before {
+  width: 420px;
+  height: 420px;
+  top: -120px;
+  right: -80px;
+  background: radial-gradient(circle, rgba(39, 83, 59, 0.14) 0%, transparent 70%);
+  animation: ambientFloat 12s ease-in-out infinite alternate;
+}
+
+.hero-section::after {
+  width: 340px;
+  height: 340px;
+  bottom: -100px;
+  left: -90px;
+  background: radial-gradient(circle, rgba(196, 115, 78, 0.14) 0%, transparent 70%);
+  animation: ambientFloat 15s ease-in-out infinite alternate-reverse;
+}
+
 .hero-grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
   gap: clamp(2rem, 5vw, 4rem);
@@ -437,6 +500,15 @@ select {
   flex-direction: column;
   gap: 0.6rem;
   box-shadow: var(--shadow-sm);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.area-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(39, 83, 59, 0.28);
 }
 
 .area-icon {
@@ -447,6 +519,13 @@ select {
   color: var(--brand-primary);
   display: grid;
   place-items: center;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, color 0.25s ease;
+}
+
+.area-card:hover .area-icon {
+  transform: scale(1.08) rotate(-4deg);
+  background: var(--brand-primary);
+  color: #ffffff;
 }
 
 .area-card h3 {
@@ -474,6 +553,15 @@ select {
   grid-template-columns: 190px 1fr;
   gap: 1.25rem;
   box-shadow: var(--shadow-sm);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.timeline-item:hover {
+  transform: translateX(4px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(39, 83, 59, 0.28);
 }
 
 .timeline-meta {
@@ -570,13 +658,30 @@ select {
   flex-direction: column;
   gap: 0.85rem;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  height: 100%;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
+  animation: cardEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .project-card:hover,
 .service-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-5px);
   box-shadow: var(--shadow-md);
+  border-color: rgba(39, 83, 59, 0.3);
+}
+
+.project-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-card:hover .project-cover img {
+  transform: scale(1.045);
 }
 
 .project-top {
@@ -801,6 +906,153 @@ dialog.app-dialog {
   background: var(--bg-surface);
   color: var(--text-primary);
   box-shadow: var(--shadow-lg);
+}
+
+dialog.app-dialog[open] {
+  animation: dialogIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ============================================================================
+   Animações, Scroll Reveal e Chrome de Navegação
+   ============================================================================ */
+
+.scroll-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+  background: transparent;
+}
+
+.scroll-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent));
+  transition: transform 0.08s linear;
+}
+
+.back-to-top {
+  position: fixed;
+  right: 1.4rem;
+  bottom: 1.4rem;
+  z-index: 50;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--brand-primary);
+  box-shadow: var(--shadow-md);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(14px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease, color 0.2s ease;
+}
+
+.back-to-top.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.back-to-top:hover {
+  background: var(--brand-primary);
+  color: #ffffff;
+  transform: translateY(-3px) scale(1.04);
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-stagger > * {
+  animation: heroRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-stagger > *:nth-child(1) { animation-delay: 40ms; }
+.hero-stagger > *:nth-child(2) { animation-delay: 120ms; }
+.hero-stagger > *:nth-child(3) { animation-delay: 200ms; }
+.hero-stagger > *:nth-child(4) { animation-delay: 280ms; }
+.hero-stagger > *:nth-child(5) { animation-delay: 360ms; }
+
+.hero-card-animated {
+  animation: heroCardIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.hero-card-animated:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ambientFloat {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(18px, 14px) scale(1.06);
+  }
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 dialog.app-dialog::backdrop {
